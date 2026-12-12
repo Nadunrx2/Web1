@@ -1,0 +1,2828 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CalcX">
+<meta name="apple-mobile-web-app-status-bar-style" id="metaStatusBarStyle" content="default">
+<meta name="theme-color" id="metaThemeColor" content="#f2f2f7">
+<link rel="manifest" id="pwaManifestLink">
+<link rel="apple-touch-icon" id="appleTouchIconLink" sizes="180x180">
+<title>CalcX — Personal Allowance & Expense Tracker</title>
+<style>
+/* ==========================================================================
+   1. DESIGN TOKENS & THEME SYSTEM (LIGHT / DARK / AUTO)
+   ========================================================================== */
+:root {
+  --bg: #f2f2f7;
+  --bg-elevated: #ffffff;
+  --card: #ffffff;
+  --grouped: #ffffff;
+  --nav-bg: rgba(242, 242, 247, 0.82);
+  --tabbar-bg: rgba(249, 249, 249, 0.9);
+  --separator: rgba(60, 60, 67, 0.14);
+  --border-subtle: rgba(60, 60, 67, 0.08);
+  --label: #000000;
+  --secondary: #6e6e73;
+  --tertiary: #aeaeb2;
+  --blue: #007aff;
+  --blue-soft: rgba(0, 122, 255, 0.12);
+  --green: #28cd41;
+  --green-text: #1e9e32;
+  --green-soft: rgba(52, 199, 89, 0.14);
+  --red: #ff3b30;
+  --red-soft: rgba(255, 59, 48, 0.14);
+  --orange: #ff9500;
+  --orange-soft: rgba(255, 149, 0, 0.14);
+  --purple: #af52de;
+  --purple-soft: rgba(175, 82, 222, 0.14);
+  --fill: #e5e5ea;
+  --fill2: #f2f2f7;
+  --fill3: #e9e9ef;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.18);
+  --radius: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --bg: #000000;
+  --bg-elevated: #1c1c1e;
+  --card: #1c1c1e;
+  --grouped: #1c1c1e;
+  --nav-bg: rgba(18, 18, 20, 0.82);
+  --tabbar-bg: rgba(28, 28, 30, 0.9);
+  --separator: rgba(84, 84, 88, 0.55);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --label: #ffffff;
+  --secondary: #98989d;
+  --tertiary: #48484a;
+  --blue: #0a84ff;
+  --blue-soft: rgba(10, 132, 255, 0.18);
+  --green: #30d158;
+  --green-text: #30d158;
+  --green-soft: rgba(48, 209, 88, 0.18);
+  --red: #ff453a;
+  --red-soft: rgba(255, 69, 58, 0.18);
+  --orange: #ff9f0a;
+  --orange-soft: rgba(255, 159, 10, 0.18);
+  --purple: #bf5af2;
+  --purple-soft: rgba(191, 90, 242, 0.18);
+  --fill: #2c2c2e;
+  --fill2: #242426;
+  --fill3: #3a3a3c;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45), 0 6px 16px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.75);
+  --color-scheme: dark;
+}
+
+/* ==========================================================================
+   2. RESET & BASE TYPOGRAPHY
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  color-scheme: var(--color-scheme);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Inter, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--label);
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.2s ease;
+  overflow-x: hidden;
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+input, select {
+  border: none;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+input, select {
+  border: none;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  min-width: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ==========================================================================
+   3. TOP NAVIGATION BAR (FROSTED iOS / macOS WINDOW HEADER)
+   ========================================================================== */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--nav-bg);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-bottom: 0.5px solid var(--separator);
+  padding: calc(10px + var(--safe-top)) 16px 10px;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.nav-inner {
+  max-width: 1140px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--blue), #5856d6);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: -0.5px;
+  box-shadow: 0 3px 10px rgba(0, 122, 255, 0.3);
+  flex-shrink: 0;
+}
+
+.nav-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.nav-subtitle {
+  display: none;
+  font-size: 12px;
+  color: var(--secondary);
+  font-weight: 500;
+}
+
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Segmented Theme Control (Light / Dark / Auto) */
+.segmented {
+  display: inline-flex;
+  background: var(--fill);
+  padding: 3px;
+  border-radius: 10px;
+  border: 0.5px solid var(--border-subtle);
+  gap: 2px;
+}
+
+.seg-btn {
+  padding: 5px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.seg-btn:hover {
+  color: var(--label);
+}
+
+.seg-btn.active {
+  background: var(--card);
+  color: var(--label);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+
+/* Month Switcher Pill */
+.month-nav {
+  display: inline-flex;
+  align-items: center;
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 2px;
+  border: 0.5px solid var(--border-subtle);
+}
+
+.month-step {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: var(--blue);
+  font-size: 18px;
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+}
+
+.month-step:hover {
+  background: var(--card);
+}
+
+.month-step:active {
+  transform: scale(0.93);
+}
+
+.month-picker-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+}
+
+.month-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tertiary);
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.month-dot.has-data {
+  background: var(--green);
+  box-shadow: 0 0 0 3px var(--green-soft);
+}
+
+.month-picker-wrap input[type="month"] {
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 16px;
+  width: auto;
+  max-width: 142px;
+  cursor: pointer;
+}
+
+.nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--fill);
+  border: 0.5px solid var(--border-subtle);
+  display: grid;
+  place-items: center;
+  color: var(--blue);
+  font-size: 18px;
+  font-weight: 700;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.nav-btn:hover {
+  background: var(--fill3);
+}
+
+.nav-btn:active {
+  transform: scale(0.94);
+}
+
+.desktop-nav-actions {
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill-action {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.pill-action.secondary {
+  background: var(--fill);
+  color: var(--blue);
+  border: 0.5px solid var(--border-subtle);
+}
+
+.pill-action.secondary:hover {
+  background: var(--fill3);
+}
+
+.pill-action.primary {
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 122, 255, 0.3);
+}
+
+.pill-action.primary:hover {
+  filter: brightness(1.06);
+}
+
+/* ==========================================================================
+   4. MAIN WORKSPACE LAYOUT (iOS SINGLE COLUMN -> macOS TWO COLUMN)
+   ========================================================================== */
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 14px 16px calc(92px + var(--safe-bottom));
+}
+
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.col-overview,
+.col-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ==========================================================================
+   5. HERO BALANCE CARD & VISUAL BREAKDOWN
+   ========================================================================== */
+.card {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  border: 0.5px solid var(--border-subtle);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hero-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.month-status-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.month-status-badge.empty-month {
+  background: var(--orange-soft);
+  color: var(--orange);
+}
+
+.hero-amount {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -1.1px;
+  margin: 6px 0 3px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.hero-amount.pos {
+  color: var(--green-text);
+}
+
+.hero-amount.neg {
+  color: var(--red);
+}
+
+.hero-sub {
+  font-size: 14px;
+  color: var(--secondary);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 0.5px solid var(--separator);
+}
+
+.hero-stat {
+  background: var(--fill2);
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+
+.hero-stat .label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--secondary);
+}
+
+.hero-stat .val {
+  font-size: 17px;
+  font-weight: 700;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-stat .val.green {
+  color: var(--green-text);
+}
+
+.hero-stat .val.red {
+  color: var(--red);
+}
+
+/* Breakdown Bar Card (Shown neatly on both mobile & desktop) */
+.breakdown-card {
+  padding: 16px 18px;
+}
+
+.breakdown-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.breakdown-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.breakdown-ratio {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-track {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--fill2);
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+}
+
+.bar-seg {
+  height: 100%;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bar-seg.cls { background: var(--purple); }
+.bar-seg.tr { background: var(--orange); }
+.bar-seg.oth { background: var(--blue); }
+
+.legend-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.legend-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.legend-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--secondary);
+  font-weight: 500;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-val {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Desktop Quick Actions Card */
+.desktop-quick-card {
+  display: none;
+}
+
+/* ==========================================================================
+   6. GROUPED SECTIONS & EXPANDABLE ROWS
+   ========================================================================== */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 8px;
+}
+
+.section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  margin: 0;
+}
+
+.section-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--secondary);
+  background: var(--fill);
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-variant-numeric: tabular-nums;
+}
+
+.add-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--blue);
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--blue-soft);
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.add-link:hover {
+  filter: brightness(0.95);
+}
+
+.add-link:active {
+  transform: scale(0.96);
+}
+
+.group {
+  background: var(--grouped);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  border: 0.5px solid var(--border-subtle);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  min-height: 56px;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.row:hover {
+  background: var(--fill2);
+}
+
+.row + .row::before,
+.edit-block + .row::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 0;
+  top: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.row-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 700;
+  flex-shrink: 0;
+  color: #fff;
+}
+
+.row-icon.income { background: linear-gradient(135deg, #34c759, #248a3d); }
+.row-icon.class { background: linear-gradient(135deg, #af52de, #8944ab); }
+.row-icon.transport { background: linear-gradient(135deg, #ff9500, #c93400); }
+.row-icon.other { background: linear-gradient(135deg, #007aff, #0040dd); }
+
+.row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-title {
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row-sub {
+  font-size: 13px;
+  color: var(--secondary);
+  margin-top: 1px;
+}
+
+.row-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.row-amount {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.row-delete {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 17px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.row-delete:hover {
+  background: var(--red);
+  color: #fff;
+}
+
+.row-check {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--tertiary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: transparent;
+  font-size: 13px;
+  font-weight: 800;
+  transition: all 0.15s ease;
+  background: transparent;
+}
+
+.row-check:hover {
+  border-color: var(--green);
+}
+
+.row-check.paid {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+.row.off-row .row-title,
+.row.off-row .row-sub,
+.row.off-row .row-amount {
+  opacity: 0.42;
+}
+
+.row.off-row .row-amount {
+  text-decoration: line-through;
+}
+
+/* Inline Expandable Editor */
+.edit-block {
+  padding: 4px 16px 14px;
+  display: none;
+  background: var(--fill2);
+  border-top: 0.5px solid var(--separator);
+}
+
+.edit-block.open {
+  display: block;
+}
+
+.edit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.edit-field {
+  background: var(--card);
+  border-radius: 10px;
+  padding: 9px 12px;
+  border: 0.5px solid var(--border-subtle);
+}
+
+.edit-field.full {
+  grid-column: 1 / -1;
+}
+
+.edit-field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--secondary);
+  margin-bottom: 4px;
+}
+
+.edit-field input,
+.edit-field select {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.edit-field select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath fill='%238e8e93' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 4px center;
+  padding-right: 20px;
+}
+
+.empty {
+  padding: 26px 16px;
+  text-align: center;
+  color: var(--secondary);
+  font-size: 14px;
+}
+
+/* ==========================================================================
+   7. MOBILE BOTTOM TABBAR
+   ========================================================================== */
+.tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--tabbar-bg);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-top: 0.5px solid var(--separator);
+  padding: 8px 16px calc(8px + var(--safe-bottom));
+  display: flex;
+  gap: 10px;
+  z-index: 60;
+}
+
+.tab-btn {
+  flex: 1;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.1s ease, filter 0.15s ease;
+}
+
+.tab-btn:active {
+  transform: scale(0.97);
+}
+
+.tab-btn.primary {
+  background: var(--blue);
+  color: #fff;
+}
+
+.tab-btn.secondary {
+  background: var(--fill);
+  color: var(--blue);
+}
+
+/* ==========================================================================
+   8. TOAST & BOTTOM ACTION SHEET
+   ========================================================================== */
+.toast {
+  position: fixed;
+  bottom: calc(78px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(18px);
+  background: rgba(28, 28, 30, 0.94);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 120;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme="dark"] .toast {
+  background: rgba(242, 242, 247, 0.95);
+  color: #000;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 80;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.22s ease;
+}
+
+.sheet-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--card);
+  border-radius: 20px 20px 0 0;
+  padding: 12px 14px calc(20px + var(--safe-bottom));
+  z-index: 90;
+  transform: translateY(100%);
+  transition: 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  box-shadow: var(--shadow-lg);
+}
+
+.sheet.open {
+  transform: translateY(0);
+}
+
+.sheet-handle {
+  width: 36px;
+  height: 5px;
+  background: var(--tertiary);
+  border-radius: 3px;
+  margin: 0 auto 14px;
+}
+
+.sheet-title {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 12px;
+}
+
+.sheet-btn {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--blue);
+  border-radius: 12px;
+  background: var(--fill2);
+  margin-bottom: 8px;
+  transition: background-color 0.15s ease;
+}
+
+.sheet-btn:hover {
+  background: var(--fill);
+}
+
+.sheet-btn.destructive {
+  color: var(--red);
+}
+
+.sheet-btn.cancel {
+  background: var(--fill);
+  font-weight: 700;
+  margin-top: 6px;
+  margin-bottom: 0;
+}
+
+/* ==========================================================================
+   9. SUMMARY PREVIEW MODAL & CONFIRM DIALOG (NO alert()/confirm())
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  background: var(--card);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  border: 0.5px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-header {
+  padding: 16px 20px;
+  border-bottom: 0.5px solid var(--separator);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.modal-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--secondary);
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+}
+
+.modal-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-footer {
+  padding: 14px 20px calc(14px + var(--safe-bottom));
+  border-top: 0.5px solid var(--separator);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  background: var(--fill2);
+}
+
+.modal-btn {
+  padding: 10px 15px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.modal-btn.secondary {
+  background: var(--card);
+  color: var(--label);
+  border: 0.5px solid var(--separator);
+}
+
+.modal-btn.primary {
+  background: var(--blue);
+  color: #fff;
+}
+
+.modal-btn.danger {
+  background: var(--red);
+  color: #fff;
+}
+
+.summary-sheet-box {
+  background: var(--fill2);
+  border-radius: 14px;
+  padding: 14px 16px;
+  border: 0.5px solid var(--border-subtle);
+}
+
+.summary-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  font-size: 15px;
+}
+
+.summary-line + .summary-line {
+  border-top: 0.5px solid var(--separator);
+}
+
+.summary-line.strong {
+  font-weight: 700;
+  font-size: 16px;
+  padding-top: 12px;
+}
+
+.summary-items-list {
+  font-size: 13px;
+  color: var(--secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.summary-item-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.summary-item-row.unpaid {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+/* ==========================================================================
+   10. macOS / DESKTOP RESPONSIVE DASHBOARD (>= 768px)
+   ========================================================================== */
+@media (min-width: 768px) {
+  .nav {
+    padding: 12px 24px;
+  }
+
+  .nav-subtitle {
+    display: block;
+  }
+
+  .desktop-nav-actions {
+    display: flex;
+  }
+
+  .tabbar {
+    display: none;
+  }
+
+  .app {
+    max-width: 1140px;
+    padding: 24px 24px 48px;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 370px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .col-overview {
+    position: sticky;
+    top: 82px;
+  }
+
+  .desktop-quick-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .quick-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .quick-tile {
+    background: var(--fill2);
+    border: 0.5px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--label);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .quick-tile:hover {
+    background: var(--fill);
+  }
+
+  .quick-tile.danger {
+    color: var(--red);
+  }
+
+  .toast {
+    bottom: 28px;
+  }
+
+  .sheet {
+    bottom: auto;
+    top: 50%;
+    transform: translateY(-50%) scale(0.95);
+    opacity: 0;
+    pointer-events: none;
+    border-radius: 20px;
+    max-width: 400px;
+    padding: 18px;
+  }
+
+  .sheet.open {
+    transform: translateY(-50%) scale(1);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sheet-handle {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   11. PRINT / PDF EXPORT STYLESHEET (CRISP WHITE PAPER REGARDLESS OF THEME)
+   ========================================================================== */
+#printReport {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+    size: auto;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 13pt !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .nav, .app, .tabbar, .toast, .sheet-backdrop, .sheet, .modal-backdrop {
+    display: none !important;
+  }
+
+  #printReport {
+    display: block !important;
+    width: 100%;
+    color: #111111;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  .pr-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid #111;
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+
+  .pr-title {
+    font-size: 22pt;
+    font-weight: 800;
+    margin: 0;
+  }
+
+  .pr-meta {
+    text-align: right;
+    font-size: 10pt;
+    color: #555;
+  }
+
+  .pr-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .pr-kpi {
+    border: 1px solid #d1d1d6;
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: #f9f9fb;
+  }
+
+  .pr-kpi-lbl {
+    font-size: 9pt;
+    text-transform: uppercase;
+    color: #666;
+    font-weight: 700;
+  }
+
+  .pr-kpi-val {
+    font-size: 16pt;
+    font-weight: 800;
+    margin-top: 4px;
+  }
+
+  .pr-section {
+    margin-bottom: 18px;
+    page-break-inside: avoid;
+  }
+
+  .pr-sec-title {
+    font-size: 11pt;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #444;
+    border-bottom: 1px solid #e5e5ea;
+    padding-bottom: 4px;
+    margin: 0 0 8px;
+  }
+
+  .pr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5pt;
+  }
+
+  .pr-table th, .pr-table td {
+    padding: 7px 6px;
+    border-bottom: 1px solid #ececef;
+    text-align: left;
+  }
+
+  .pr-table th:last-child, .pr-table td:last-child {
+    text-align: right;
+  }
+
+  .pr-unpaid {
+    color: #8e8e93;
+    text-decoration: line-through;
+  }
+
+  .pr-footer {
+    margin-top: 24px;
+    padding-top: 10px;
+    border-top: 1px solid #d1d1d6;
+    font-size: 9pt;
+    color: #777;
+    display: flex;
+    justify-content: space-between;
+  }
+}
+</style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-badge">CX</div>
+        <div>
+          <h1 class="nav-title">CalcX</h1>
+          <div class="nav-subtitle" id="navMonthLabel">Personal Allowance & Expenses</div>
+        </div>
+      </div>
+
+      <div class="nav-controls">
+        <!-- Theme Segmented Control -->
+        <div class="segmented" role="group" aria-label="Color theme">
+          <button class="seg-btn" data-theme-choice="light" title="Light Mode">☀️ Light</button>
+          <button class="seg-btn" data-theme-choice="dark" title="Dark Mode">🌙 Dark</button>
+          <button class="seg-btn" data-theme-choice="auto" title="System Auto">⚙️ Auto</button>
+        </div>
+
+        <!-- Per-Month Navigation -->
+        <div class="month-nav" role="group" aria-label="Month selector">
+          <button class="month-step" id="prevMonthBtn" title="Previous Month" aria-label="Previous Month">‹</button>
+          <label class="month-picker-wrap" title="Select Month">
+            <span class="month-dot" id="monthDataDot"></span>
+            <input type="month" id="month" aria-label="Month">
+          </label>
+          <button class="month-step" id="nextMonthBtn" title="Next Month" aria-label="Next Month">›</button>
+        </div>
+
+        <!-- Desktop Primary Actions -->
+        <div class="desktop-nav-actions">
+          <button class="pill-action secondary" id="desktopSummaryBtn" title="Preview Summary & Export PDF">Summary / PDF</button>
+          <button class="pill-action primary" id="desktopSaveBtn" title="Save Current Month (Cmd/Ctrl+S)">Save</button>
+        </div>
+
+        <!-- More Menu Trigger -->
+        <button class="nav-btn" id="menuBtn" aria-label="More Options" title="More Options">⋯</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APP WORKSPACE -->
+  <main class="app">
+    <div class="workspace">
+      <!-- LEFT COLUMN (OVERVIEW & INSIGHTS) -->
+      <div class="col-overview">
+        <div class="card">
+          <div class="hero-top">
+            <div class="hero-label">Available Balance</div>
+            <span class="month-status-badge" id="monthStatusBadge">Saved Month</span>
+          </div>
+          <div class="hero-amount pos" id="balanceHero">Rs. 0</div>
+          <div class="hero-sub" id="balanceHint">Income minus ticked expenses</div>
+
+          <div class="hero-grid">
+            <div class="hero-stat">
+              <div class="label">Total Income</div>
+              <div class="val green" id="incomeHero">Rs. 0</div>
+            </div>
+            <div class="hero-stat">
+              <div class="label">Ticked Expenses</div>
+              <div class="val red" id="expenseHero">Rs. 0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Breakdown Card -->
+        <div class="card breakdown-card">
+          <div class="breakdown-header">
+            <span class="breakdown-title">Expense Breakdown</span>
+            <span class="breakdown-ratio" id="spentRatio">0% of income</span>
+          </div>
+          <div class="bar-track" aria-hidden="true">
+            <div class="bar-seg cls" id="barCls" style="width:0%"></div>
+            <div class="bar-seg tr" id="barTr" style="width:0%"></div>
+            <div class="bar-seg oth" id="barOth" style="width:0%"></div>
+          </div>
+          <div class="legend-grid">
+            <div class="legend-item">
+              <div class="legend-top"><span class="legend-dot" style="background:var(--purple)"></span>Classes</div>
+              <div class="legend-val" id="legCls">Rs. 0</div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-top"><span class="legend-dot" style="background:var(--orange)"></span>Transport</div>
+              <div class="legend-val" id="legTr">Rs. 0</div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-top"><span class="legend-dot" style="background:var(--blue)"></span>Other</div>
+              <div class="legend-val" id="legOth">Rs. 0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- macOS / Desktop Quick Tools Card -->
+        <div class="card desktop-quick-card">
+          <div class="breakdown-header" style="margin-bottom:4px">
+            <span class="breakdown-title">Month & Data Tools</span>
+            <span class="breakdown-ratio" id="savedMonthsCount">1 month stored</span>
+          </div>
+          <div class="quick-grid">
+            <button class="quick-tile" id="deskCopyPrevBtn">📋 Copy Prev Month</button>
+            <button class="quick-tile" id="deskPrintFullBtn">🖨️ Full Report PDF</button>
+            <button class="quick-tile" id="deskBackupBtn">⬇️ Backup All JSON</button>
+            <label class="quick-tile" style="cursor:pointer">
+              ⬆️ Restore JSON
+              <input type="file" id="deskRestoreFile" accept=".json,application/json" style="display:none">
+            </label>
+            <button class="quick-tile" id="deskResetBtn">↺ Reset Month</button>
+            <button class="quick-tile danger" id="deskClearBtn">🗑️ Clear Month</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN (ENTRIES) -->
+      <div class="col-entries">
+        <!-- Income Section -->
+        <section>
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2 class="section-title">Income</h2>
+              <span class="section-badge" id="incomeBadge">Rs. 0</span>
+            </div>
+            <button class="add-link" id="addIncome">+ Add</button>
+          </div>
+          <div class="group" id="incomeList"></div>
+        </section>
+
+        <!-- Class Fees Section -->
+        <section>
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2 class="section-title">Class Fees</h2>
+              <span class="section-badge" id="classBadge">Rs. 0</span>
+            </div>
+            <button class="add-link" id="addClass">+ Add</button>
+          </div>
+          <div class="group" id="classList"></div>
+        </section>
+
+        <!-- Transport Section -->
+        <section>
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2 class="section-title">Transport</h2>
+              <span class="section-badge" id="transportBadge">Rs. 0</span>
+            </div>
+            <button class="add-link" id="addTransport">+ Add</button>
+          </div>
+          <div class="group" id="transportList"></div>
+        </section>
+
+        <!-- Other Expenses Section -->
+        <section>
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2 class="section-title">Other Expenses</h2>
+              <span class="section-badge" id="otherBadge">Rs. 0</span>
+            </div>
+            <button class="add-link" id="addExpense">+ Add</button>
+          </div>
+          <div class="group" id="otherList"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- MOBILE BOTTOM BAR -->
+  <div class="tabbar">
+    <button class="tab-btn secondary" id="exportBtn">Summary & PDF</button>
+    <button class="tab-btn primary" id="saveBtn">Save Month</button>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ACTION SHEET MENU -->
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Options">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="sheetMonthTitle">Options</div>
+    <button class="sheet-btn" id="installIphoneSheetBtn">Install on iPhone (Home Screen)</button>
+    <button class="sheet-btn" id="openSummarySheetBtn">Summary Preview & PDF</button>
+    <button class="sheet-btn" id="exportFullSheetBtn">Print / Export Full Report PDF</button>
+    <button class="sheet-btn" id="copyPrevSheetBtn">Copy from Previous Month</button>
+    <button class="sheet-btn" id="backupBtn">Share / Download Backup (.json)</button>
+    <label class="sheet-btn" style="cursor:pointer">
+      Restore Backup (.json)
+      <input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
+    </label>
+    <button class="sheet-btn" id="resetBtn">Reset This Month to Defaults</button>
+    <button class="sheet-btn destructive" id="clearBtn">Clear This Month</button>
+    <button class="sheet-btn cancel" id="sheetCancel">Cancel</button>
+  </div>
+
+  <!-- INSTALL ON IPHONE GUIDE MODAL -->
+  <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-card" style="max-width:440px">
+      <div class="modal-header">
+        <h3 id="installModalTitle">Install CalcX on iPhone</h3>
+        <button class="modal-close" id="closeInstallModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" style="font-size:15px;line-height:1.5">
+        <div class="summary-sheet-box" style="display:flex;flex-direction:column;gap:10px">
+          <div><strong>1. Open in iOS Safari</strong><br><span style="color:var(--secondary)">Host <code>calcx.html</code> over HTTPS (GitHub Pages, Netlify Drop, or Cloudflare Pages) and open the link in Safari on your iPhone.</span></div>
+          <div><strong>2. Add to Home Screen</strong><br><span style="color:var(--secondary)">Tap the Safari <strong>Share</strong> button (square with upward arrow) at the bottom bar, scroll down, and tap <strong>Add to Home Screen</strong>.</span></div>
+          <div><strong>3. Full-Screen App Mode</strong><br><span style="color:var(--secondary)">Launch <strong>CalcX</strong> from your iPhone Home Screen to run full-screen without Safari address bars and with offline support.</span></div>
+        </div>
+        <div style="font-size:13px;color:var(--secondary);background:var(--blue-soft);padding:12px 14px;border-radius:12px">
+          <strong style="color:var(--blue)">Transferring Data:</strong> iOS gives Home Screen web apps separate storage from Safari. Use <strong>Share / Download Backup (.json)</strong> in Safari before switching, then <strong>Restore Backup</strong> inside the Home Screen app.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn primary" id="doneInstallModalBtn">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY PREVIEW & PDF MODAL -->
+  <div class="modal-backdrop" id="summaryModal" role="dialog" aria-modal="true" aria-labelledby="summaryModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="summaryModalTitle">Monthly Summary</h3>
+        <button class="modal-close" id="closeSummaryModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="summaryModalBody"></div>
+      <div class="modal-footer">
+        <button class="modal-btn secondary" id="shareSummaryBtn">Share</button>
+        <button class="modal-btn secondary" id="copySummaryTextBtn">Copy Text</button>
+        <button class="modal-btn secondary" id="printFullFromModalBtn">Full Report PDF</button>
+        <button class="modal-btn primary" id="printSummaryPdfBtn">Print / Save Summary PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM CONFIRMATION MODAL (REPLACES BROWSER confirm()) -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card" style="max-width:400px">
+      <div class="modal-header">
+        <h3 id="confirmTitle">Confirm Action</h3>
+        <button class="modal-close" id="closeConfirmModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="margin:0;color:var(--secondary);font-size:15px"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn secondary" id="confirmCancelBtn">Cancel</button>
+        <button class="modal-btn primary" id="confirmOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEDICATED PRINT / PDF CONTAINER -->
+  <div id="printReport" aria-hidden="true"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ========================================================================
+     1. UTILITIES & STATE
+     ======================================================================== */
+  const $ = id => document.getElementById(id);
+  const STORAGE_KEY = 'calcxMonthsData';
+  const LEGACY_KEY = 'calcxAllowanceData';
+  const THEME_KEY = 'calcxThemePreference';
+
+  const money = n => 'Rs. ' + Number(n || 0).toLocaleString('en-LK', { maximumFractionDigits: 2 });
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+
+  function getCurrentMonthStr() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function formatMonthLabel(ym) {
+    if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || 'Selected Month';
+    const [y, m] = ym.split('-').map(Number);
+    const d = new Date(y, m - 1, 1);
+    return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  }
+
+  function shiftMonthStr(ym, delta) {
+    const [y, m] = (ym || getCurrentMonthStr()).split('-').map(Number);
+    const d = new Date(y, (m - 1) + delta, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function createDefaultMonthRecord() {
+    return {
+      income: [{ name: 'Monthly allowance received', amount: 0 }],
+      classes: [
+        { subject: 'Business Studies', teacher: '', mode: 'Online', fee: 0, paid: false },
+        { subject: 'Business Studies', teacher: '', mode: 'Physical', fee: 0, paid: false },
+        { subject: 'ICT', teacher: '', mode: 'Online', fee: 0, paid: false },
+        { subject: 'ICT', teacher: '', mode: 'Physical', fee: 0, paid: false },
+        { subject: 'Accounting', teacher: '', mode: 'Online', fee: 0, paid: false },
+        { subject: 'Accounting', teacher: '', mode: 'Physical', fee: 0, paid: false }
+      ],
+      transport: [
+        { name: 'Transport 1', rate: 1500, qty: 4, paid: false },
+        { name: 'Transport 2', rate: 1000, qty: 4, paid: false }
+      ],
+      other: [{ name: 'Extra allowance', amount: 5000, paid: false }],
+      updatedAt: null
+    };
+  }
+
+  function createEmptyMonthRecord() {
+    return {
+      income: [],
+      classes: [],
+      transport: [],
+      other: [],
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  // Multi-month store: { version: 4, activeMonth: 'YYYY-MM', months: { 'YYYY-MM': record } }
+  let store = {
+    version: 4,
+    activeMonth: getCurrentMonthStr(),
+    months: {}
+  };
+
+  // Active working state for selected month
+  let currentMonth = getCurrentMonthStr();
+  let income = [];
+  let classes = [];
+  let transport = [];
+  let other = [];
+  let openEdit = null; // { type, i }
+
+  /* ========================================================================
+     2. THEME MANAGEMENT (LIGHT / DARK / AUTO)
+     ======================================================================== */
+  const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function applyTheme(pref) {
+    const validPref = ['light', 'dark', 'auto'].includes(pref) ? pref : 'auto';
+    const resolved = validPref === 'auto'
+      ? (systemDarkQuery.matches ? 'dark' : 'light')
+      : validPref;
+
+    document.documentElement.setAttribute('data-theme', resolved);
+    const metaTheme = $('metaThemeColor');
+    if (metaTheme) metaTheme.setAttribute('content', resolved === 'dark' ? '#000000' : '#f2f2f7');
+
+    const metaStatus = $('metaStatusBarStyle');
+    if (metaStatus) metaStatus.setAttribute('content', resolved === 'dark' ? 'black-translucent' : 'default');
+
+    document.querySelectorAll('[data-theme-choice]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.themeChoice === validPref);
+    });
+
+    try {
+      localStorage.setItem(THEME_KEY, validPref);
+    } catch (_) {}
+  }
+
+  /* ========================================================================
+     2B. IPHONE PWA MANIFEST, APPLE TOUCH ICON & OFFLINE SERVICE WORKER
+     ======================================================================== */
+  function initApplePwaAssets() {
+    try {
+      // 1. Generate crisp 180x180 PNG apple-touch-icon & 512x512 manifest icon via Canvas
+      const makeIconDataUrl = size => {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#007aff');
+        grad.addColorStop(1, '#5856d6');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `800 ${Math.round(size * 0.42)}px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('CX', size / 2, size * 0.52);
+        return canvas.toDataURL('image/png');
+      };
+
+      const icon180 = makeIconDataUrl(180);
+      const icon512 = makeIconDataUrl(512);
+      const appleLink = $('appleTouchIconLink');
+      if (appleLink) appleLink.href = icon180;
+
+      // 2. Attach inline Web App Manifest for standalone full-screen launch
+      const manifest = {
+        name: 'CalcX — Allowance & Expense Tracker',
+        short_name: 'CalcX',
+        description: 'Personal monthly allowance and expense tracker for iPhone and desktop.',
+        start_url: window.location.href,
+        display: 'standalone',
+        background_color: '#f2f2f7',
+        theme_color: '#007aff',
+        icons: [
+          { src: icon180, sizes: '180x180', type: 'image/png' },
+          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestLink = $('pwaManifestLink');
+      if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+    } catch (_) {}
+
+    // 3. Register inline Service Worker when served over HTTPS or localhost
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+      try {
+        const swCode = `
+          const CACHE_NAME = 'calcx-offline-v1';
+          self.addEventListener('install', event => {
+            event.waitUntil(
+              caches.open(CACHE_NAME).then(cache => cache.addAll([self.location.href]).catch(() => {}))
+            );
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', event => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', event => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              fetch(event.request)
+                .then(res => {
+                  const copy = res.clone();
+                  caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy)).catch(() => {});
+                  return res;
+                })
+                .catch(() => caches.match(event.request))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      } catch (_) {}
+    }
+  }
+
+  systemDarkQuery.addEventListener('change', () => {
+    const saved = localStorage.getItem(THEME_KEY) || 'auto';
+    if (saved === 'auto') applyTheme('auto');
+  });
+
+  /* ========================================================================
+     3. TOAST & CUSTOM CONFIRM MODAL
+     ======================================================================== */
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  function showConfirm(title, message, okLabel = 'Confirm', isDanger = false) {
+    return new Promise(resolve => {
+      $('confirmTitle').textContent = title;
+      $('confirmMessage').textContent = message;
+      const okBtn = $('confirmOkBtn');
+      okBtn.textContent = okLabel;
+      okBtn.className = 'modal-btn ' + (isDanger ? 'danger' : 'primary');
+
+      const modal = $('confirmModal');
+      modal.classList.add('open');
+
+      const cleanup = result => {
+        modal.classList.remove('open');
+        okBtn.onclick = null;
+        $('confirmCancelBtn').onclick = null;
+        $('closeConfirmModal').onclick = null;
+        resolve(result);
+      };
+
+      okBtn.onclick = () => cleanup(true);
+      $('confirmCancelBtn').onclick = () => cleanup(false);
+      $('closeConfirmModal').onclick = () => cleanup(false);
+    });
+  }
+
+  /* ========================================================================
+     4. MULTI-MONTH STORAGE & MIGRATION
+     ======================================================================== */
+  function ensurePaid(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.map(x => ({ ...x, paid: x.paid === undefined ? false : !!x.paid }));
+  }
+
+  function sanitizeRecord(raw) {
+    const base = createDefaultMonthRecord();
+    if (!raw || typeof raw !== 'object') return base;
+
+    let parsedClasses = base.classes;
+    if (Array.isArray(raw.classes)) {
+      const subjects = ['Business Studies', 'ICT', 'Accounting'];
+      const hasPairs = subjects.every(s =>
+        raw.classes.some(c => c.subject === s && c.mode === 'Online') &&
+        raw.classes.some(c => c.subject === s && c.mode === 'Physical')
+      );
+      if (hasPairs) {
+        parsedClasses = ensurePaid(raw.classes);
+      } else if (raw.classes.length === 3 && subjects.every(s => raw.classes.some(c => c.subject === s))) {
+        parsedClasses = subjects.flatMap(subject => ['Online', 'Physical'].map(mode => {
+          const old = raw.classes.find(c => c.subject === subject);
+          return { subject, teacher: old?.teacher || '', mode, fee: 0, paid: false };
+        }));
+      } else {
+        parsedClasses = ensurePaid(raw.classes);
+      }
+    }
+
+    return {
+      income: Array.isArray(raw.income) ? raw.income.map(x => ({ name: x.name ?? '', amount: Number(x.amount) || 0 })) : base.income,
+      classes: parsedClasses,
+      transport: Array.isArray(raw.transport) ? ensurePaid(raw.transport) : base.transport,
+      other: Array.isArray(raw.other) ? ensurePaid(raw.other) : base.other,
+      updatedAt: raw.updatedAt || null
+    };
+  }
+
+  function snapshotCurrentMonth() {
+    return {
+      income: JSON.parse(JSON.stringify(income)),
+      classes: JSON.parse(JSON.stringify(classes)),
+      transport: JSON.parse(JSON.stringify(transport)),
+      other: JSON.parse(JSON.stringify(other)),
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  function loadStoreFromStorage() {
+    try {
+      const multiRaw = localStorage.getItem(STORAGE_KEY);
+      if (multiRaw) {
+        const parsed = JSON.parse(multiRaw);
+        if (parsed && typeof parsed === 'object' && parsed.months && typeof parsed.months === 'object') {
+          store.version = 4;
+          store.activeMonth = parsed.activeMonth || getCurrentMonthStr();
+          store.months = {};
+          Object.keys(parsed.months).forEach(ym => {
+            if (/^\d{4}-\d{2}$/.test(ym)) {
+              store.months[ym] = sanitizeRecord(parsed.months[ym]);
+            }
+          });
+          return;
+        }
+      }
+
+      // Migrate legacy single-month storage if present
+      const legacyRaw = localStorage.getItem(LEGACY_KEY);
+      if (legacyRaw) {
+        const legacy = JSON.parse(legacyRaw);
+        if (legacy && typeof legacy === 'object') {
+          const ym = (legacy.month && /^\d{4}-\d{2}$/.test(legacy.month)) ? legacy.month : getCurrentMonthStr();
+          const rec = sanitizeRecord(legacy);
+          rec.updatedAt = new Date().toISOString();
+          store.activeMonth = ym;
+          store.months[ym] = rec;
+          persistStore();
+        }
+      }
+    } catch (err) {
+      console.error('Storage load error:', err);
+    }
+  }
+
+  function persistStore() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function saveCurrentMonth(showToast = false) {
+    store.activeMonth = currentMonth;
+    store.months[currentMonth] = snapshotCurrentMonth();
+    const ok = persistStore();
+    updateMonthIndicators();
+    if (showToast) {
+      toast(ok ? `Saved ${formatMonthLabel(currentMonth)}` : 'Storage blocked — download backup');
+    }
+    return ok;
+  }
+
+  function switchToMonth(targetYm, { savePrevious = true, announce = true } = {}) {
+    if (!targetYm || !/^\d{4}-\d{2}$/.test(targetYm)) return;
+
+    if (savePrevious && currentMonth) {
+      store.months[currentMonth] = snapshotCurrentMonth();
+    }
+
+    currentMonth = targetYm;
+    store.activeMonth = targetYm;
+    $('month').value = targetYm;
+    openEdit = null;
+
+    const existing = store.months[targetYm];
+    const rec = existing ? sanitizeRecord(existing) : createDefaultMonthRecord();
+
+    income = rec.income;
+    classes = rec.classes;
+    transport = rec.transport;
+    other = rec.other;
+
+    persistStore();
+    render();
+    updateMonthIndicators();
+
+    if (announce) {
+      toast(`${formatMonthLabel(targetYm)}${existing ? '' : ' (New month)'}`);
+    }
+  }
+
+  function updateMonthIndicators() {
+    const label = formatMonthLabel(currentMonth);
+    $('navMonthLabel').textContent = `${label} · Personal Tracker`;
+    $('sheetMonthTitle').textContent = label;
+
+    const hasSaved = Boolean(store.months[currentMonth] && store.months[currentMonth].updatedAt);
+    const dot = $('monthDataDot');
+    const badge = $('monthStatusBadge');
+    if (dot) dot.classList.toggle('has-data', hasSaved);
+    if (badge) {
+      badge.textContent = hasSaved ? 'Saved Month' : 'New Month';
+      badge.classList.toggle('empty-month', !hasSaved);
+    }
+
+    const count = Object.keys(store.months).length;
+    const countEl = $('savedMonthsCount');
+    if (countEl) countEl.textContent = `${count} month${count === 1 ? '' : 's'} stored`;
+  }
+
+  /* ========================================================================
+     5. CALCULATIONS & UI UPDATES
+     ======================================================================== */
+  function getTotals() {
+    const inc = income.reduce((s, x) => s + (+x.amount || 0), 0);
+    const cls = classes.reduce((s, x) => s + (x.paid ? (+x.fee || 0) : 0), 0);
+    const tr = transport.reduce((s, x) => s + (x.paid ? (+x.rate || 0) * (+x.qty || 0) : 0), 0);
+    const oth = other.reduce((s, x) => s + (x.paid ? (+x.amount || 0) : 0), 0);
+    const exp = cls + tr + oth;
+    const bal = inc - exp;
+    return { inc, cls, tr, oth, exp, bal };
+  }
+
+  function calculate(autoSave = true) {
+    const { inc, cls, tr, oth, exp, bal } = getTotals();
+
+    const balEl = $('balanceHero');
+    balEl.textContent = (bal < 0 ? '− ' : '') + money(Math.abs(bal));
+    balEl.className = 'hero-amount ' + (bal < 0 ? 'neg' : 'pos');
+
+    $('balanceHint').textContent = bal < 0
+      ? 'Ticked expenses exceed monthly income'
+      : 'Income minus ticked expenses';
+    $('incomeHero').textContent = money(inc);
+    $('expenseHero').textContent = money(exp);
+
+    // Section header badges
+    $('incomeBadge').textContent = money(inc);
+    $('classBadge').textContent = money(cls);
+    $('transportBadge').textContent = money(tr);
+    $('otherBadge').textContent = money(oth);
+
+    // Breakdown visual bar & legend
+    $('legCls').textContent = money(cls);
+    $('legTr').textContent = money(tr);
+    $('legOth').textContent = money(oth);
+
+    if (exp > 0) {
+      $('barCls').style.width = ((cls / exp) * 100).toFixed(1) + '%';
+      $('barTr').style.width = ((tr / exp) * 100).toFixed(1) + '%';
+      $('barOth').style.width = ((oth / exp) * 100).toFixed(1) + '%';
+    } else {
+      $('barCls').style.width = '0%';
+      $('barTr').style.width = '0%';
+      $('barOth').style.width = '0%';
+    }
+
+    if (inc > 0) {
+      const pct = Math.round((exp / inc) * 100);
+      $('spentRatio').textContent = `${pct}% of income spent`;
+    } else {
+      $('spentRatio').textContent = exp > 0 ? 'No income entered' : '0% of income';
+    }
+
+    if (autoSave) saveCurrentMonth(false);
+  }
+
+  /* ========================================================================
+     6. RENDERING LISTS & INLINE EDITORS
+     ======================================================================== */
+  function isOpen(type, i) {
+    return openEdit && openEdit.type === type && openEdit.i === i;
+  }
+
+  function toggleEdit(type, i) {
+    openEdit = isOpen(type, i) ? null : { type, i };
+    render();
+  }
+
+  function renderIncome() {
+    const el = $('incomeList');
+    if (!income.length) {
+      el.innerHTML = '<div class="empty">No income entries for this month</div>';
+      return;
+    }
+    el.innerHTML = income.map((x, i) => {
+      const open = isOpen('income', i);
+      return `
+      <div class="row" data-tap="income" data-i="${i}">
+        <div class="row-icon income">↗</div>
+        <div class="row-body">
+          <div class="row-title">${esc(x.name || 'Income')}</div>
+          <div class="row-sub">${esc(formatMonthLabel(currentMonth))}</div>
+        </div>
+        <div class="row-right">
+          <div class="row-amount">${money(x.amount)}</div>
+        </div>
+        <button class="row-delete" data-remove="income" data-i="${i}" aria-label="Delete income">×</button>
+      </div>
+      <div class="edit-block ${open ? 'open' : ''}">
+        <div class="edit-grid">
+          <div class="edit-field full">
+            <label>Source</label>
+            <input data-type="income" data-i="${i}" data-k="name" value="${esc(x.name)}" placeholder="e.g., Monthly allowance">
+          </div>
+          <div class="edit-field full">
+            <label>Amount (Rs.)</label>
+            <input type="number" min="0" step="any" data-type="income" data-i="${i}" data-k="amount" value="${x.amount}">
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderClasses() {
+    const el = $('classList');
+    if (!classes.length) {
+      el.innerHTML = '<div class="empty">No class fees added for this month</div>';
+      return;
+    }
+    el.innerHTML = classes.map((x, i) => {
+      const open = isOpen('classes', i);
+      const paid = !!x.paid;
+      return `
+      <div class="row ${paid ? '' : 'off-row'}" data-tap="classes" data-i="${i}">
+        <button class="row-check ${paid ? 'paid' : ''}" data-paid="classes" data-i="${i}" aria-label="${paid ? 'Exclude from total' : 'Include in total'}">${paid ? '✓' : ''}</button>
+        <div class="row-icon class">▤</div>
+        <div class="row-body">
+          <div class="row-title">${esc(x.subject || 'New class')}</div>
+          <div class="row-sub">${esc(x.mode)}${x.teacher ? ' · ' + esc(x.teacher) : ''}${paid ? '' : ' · Excluded'}</div>
+        </div>
+        <div class="row-right">
+          <div class="row-amount">${money(x.fee)}</div>
+        </div>
+        <button class="row-delete" data-remove="classes" data-i="${i}" aria-label="Delete class">×</button>
+      </div>
+      <div class="edit-block ${open ? 'open' : ''}">
+        <div class="edit-grid">
+          <div class="edit-field full">
+            <label>Subject</label>
+            <input data-type="classes" data-i="${i}" data-k="subject" value="${esc(x.subject)}">
+          </div>
+          <div class="edit-field">
+            <label>Teacher</label>
+            <input data-type="classes" data-i="${i}" data-k="teacher" value="${esc(x.teacher)}" placeholder="Optional">
+          </div>
+          <div class="edit-field">
+            <label>Type</label>
+            <select data-type="classes" data-i="${i}" data-k="mode">
+              <option ${x.mode === 'Online' ? 'selected' : ''}>Online</option>
+              <option ${x.mode === 'Physical' ? 'selected' : ''}>Physical</option>
+            </select>
+          </div>
+          <div class="edit-field full">
+            <label>Fee (Rs.)</label>
+            <input type="number" min="0" step="any" data-type="classes" data-i="${i}" data-k="fee" value="${x.fee}">
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderTransport() {
+    const el = $('transportList');
+    if (!transport.length) {
+      el.innerHTML = '<div class="empty">No transport entries for this month</div>';
+      return;
+    }
+    el.innerHTML = transport.map((x, i) => {
+      const open = isOpen('transport', i);
+      const total = (+x.rate || 0) * (+x.qty || 0);
+      const paid = !!x.paid;
+      return `
+      <div class="row ${paid ? '' : 'off-row'}" data-tap="transport" data-i="${i}">
+        <button class="row-check ${paid ? 'paid' : ''}" data-paid="transport" data-i="${i}" aria-label="${paid ? 'Exclude from total' : 'Include in total'}">${paid ? '✓' : ''}</button>
+        <div class="row-icon transport">⇄</div>
+        <div class="row-body">
+          <div class="row-title">${esc(x.name || 'Transport')}</div>
+          <div class="row-sub">${money(x.rate)} × ${x.qty || 0} trips${paid ? '' : ' · Excluded'}</div>
+        </div>
+        <div class="row-right">
+          <div class="row-amount">${money(total)}</div>
+        </div>
+        <button class="row-delete" data-remove="transport" data-i="${i}" aria-label="Delete transport">×</button>
+      </div>
+      <div class="edit-block ${open ? 'open' : ''}">
+        <div class="edit-grid">
+          <div class="edit-field full">
+            <label>Description</label>
+            <input data-type="transport" data-i="${i}" data-k="name" value="${esc(x.name)}">
+          </div>
+          <div class="edit-field">
+            <label>Cost / trip (Rs.)</label>
+            <input type="number" min="0" step="any" data-type="transport" data-i="${i}" data-k="rate" value="${x.rate}">
+          </div>
+          <div class="edit-field">
+            <label>Trips</label>
+            <input type="number" min="0" step="1" data-type="transport" data-i="${i}" data-k="qty" value="${x.qty}">
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderOther() {
+    const el = $('otherList');
+    if (!other.length) {
+      el.innerHTML = '<div class="empty">No other expenses for this month</div>';
+      return;
+    }
+    el.innerHTML = other.map((x, i) => {
+      const open = isOpen('other', i);
+      const paid = !!x.paid;
+      return `
+      <div class="row ${paid ? '' : 'off-row'}" data-tap="other" data-i="${i}">
+        <button class="row-check ${paid ? 'paid' : ''}" data-paid="other" data-i="${i}" aria-label="${paid ? 'Exclude from total' : 'Include in total'}">${paid ? '✓' : ''}</button>
+        <div class="row-icon other">＋</div>
+        <div class="row-body">
+          <div class="row-title">${esc(x.name || 'Expense')}</div>
+          <div class="row-sub">Other${paid ? '' : ' · Excluded'}</div>
+        </div>
+        <div class="row-right">
+          <div class="row-amount">${money(x.amount)}</div>
+        </div>
+        <button class="row-delete" data-remove="other" data-i="${i}" aria-label="Delete expense">×</button>
+      </div>
+      <div class="edit-block ${open ? 'open' : ''}">
+        <div class="edit-grid">
+          <div class="edit-field full">
+            <label>Name</label>
+            <input data-type="other" data-i="${i}" data-k="name" value="${esc(x.name)}">
+          </div>
+          <div class="edit-field full">
+            <label>Amount (Rs.)</label>
+            <input type="number" min="0" step="any" data-type="other" data-i="${i}" data-k="amount" value="${x.amount}">
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function bindRowEvents() {
+    document.querySelectorAll('[data-tap]').forEach(el => {
+      el.addEventListener('click', e => {
+        if (e.target.closest('[data-remove]') || e.target.closest('[data-paid]')) return;
+        toggleEdit(el.dataset.tap, Number(el.dataset.i));
+      });
+    });
+
+    document.querySelectorAll('[data-remove]').forEach(el => {
+      el.addEventListener('click', e => {
+        e.stopPropagation();
+        const type = el.dataset.remove;
+        const i = Number(el.dataset.i);
+        ({ income, classes, transport, other }[type]).splice(i, 1);
+        if (openEdit && openEdit.type === type && openEdit.i === i) openEdit = null;
+        render();
+        toast('Entry removed');
+      });
+    });
+
+    document.querySelectorAll('[data-paid]').forEach(el => {
+      el.addEventListener('click', e => {
+        e.stopPropagation();
+        const type = el.dataset.paid;
+        const i = Number(el.dataset.i);
+        const arr = type === 'classes' ? classes : type === 'transport' ? transport : other;
+        arr[i].paid = !arr[i].paid;
+        const nowPaid = !!arr[i].paid;
+        render();
+        toast(nowPaid ? 'Included in expenses' : 'Excluded from expenses');
+      });
+    });
+
+    document.querySelectorAll('[data-type]').forEach(el => {
+      const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+      el.addEventListener(evt, () => {
+        const { type, i, k } = el.dataset;
+        const idx = Number(i);
+        const v = el.type === 'number' ? Math.max(0, Number(el.value) || 0) : el.value;
+        const arr = type === 'income' ? income : type === 'classes' ? classes : type === 'transport' ? transport : other;
+        arr[idx][k] = v;
+        calculate(true);
+
+        const row = el.closest('.edit-block')?.previousElementSibling;
+        if (!row) return;
+
+        if (k === 'name' || k === 'subject') {
+          const title = row.querySelector('.row-title');
+          if (title) title.textContent = v || (type === 'classes' ? 'New class' : type === 'income' ? 'Income' : 'Expense');
+        }
+        if (k === 'amount' || k === 'fee') {
+          const amt = row.querySelector('.row-amount');
+          if (amt) amt.textContent = money(v);
+        }
+        if (type === 'transport' && (k === 'rate' || k === 'qty')) {
+          const item = transport[idx];
+          const amt = row.querySelector('.row-amount');
+          const sub = row.querySelector('.row-sub');
+          if (amt) amt.textContent = money((+item.rate || 0) * (+item.qty || 0));
+          if (sub) sub.textContent = `${money(item.rate)} × ${item.qty || 0} trips${item.paid ? '' : ' · Excluded'}`;
+        }
+        if (type === 'classes' && (k === 'mode' || k === 'teacher')) {
+          const item = classes[idx];
+          const sub = row.querySelector('.row-sub');
+          if (sub) sub.textContent = `${item.mode}${item.teacher ? ' · ' + item.teacher : ''}${item.paid ? '' : ' · Excluded'}`;
+        }
+      });
+    });
+  }
+
+  function render() {
+    renderIncome();
+    renderClasses();
+    renderTransport();
+    renderOther();
+    bindRowEvents();
+    calculate(true);
+  }
+
+  /* ========================================================================
+     7. SUMMARY PREVIEW MODAL & RELIABLE PDF EXPORT (iOS & DESKTOP)
+     ======================================================================== */
+  function buildSummaryPlainText() {
+    const { inc, cls, tr, oth, exp, bal } = getTotals();
+    const label = formatMonthLabel(currentMonth);
+    const lines = [
+      `CalcX Monthly Summary — ${label}`,
+      `----------------------------------------`,
+      `Total Income:      ${money(inc)}`,
+      `Class Fees:        ${money(cls)}`,
+      `Transport:         ${money(tr)}`,
+      `Other Expenses:    ${money(oth)}`,
+      `Total Expenses:    ${money(exp)}`,
+      `----------------------------------------`,
+      `Available Balance: ${(bal < 0 ? '- ' : '') + money(Math.abs(bal))}`
+    ];
+    return lines.join('\n');
+  }
+
+  function openSummaryModal() {
+    const { inc, cls, tr, oth, exp, bal } = getTotals();
+    const label = formatMonthLabel(currentMonth);
+    $('summaryModalTitle').textContent = `${label} — Summary`;
+
+    const allExpenses = [
+      ...classes.map(c => ({
+        title: `${c.subject || 'Class'} (${c.mode}${c.teacher ? ' · ' + c.teacher : ''})`,
+        amount: +c.fee || 0,
+        paid: !!c.paid
+      })),
+      ...transport.map(t => ({
+        title: `${t.name || 'Transport'} (${money(t.rate)} × ${t.qty || 0})`,
+        amount: (+t.rate || 0) * (+t.qty || 0),
+        paid: !!t.paid
+      })),
+      ...other.map(o => ({
+        title: o.name || 'Other Expense',
+        amount: +o.amount || 0,
+        paid: !!o.paid
+      }))
+    ];
+
+    $('summaryModalBody').innerHTML = `
+      <div class="summary-sheet-box">
+        <div class="summary-line">
+          <span>Total Income</span>
+          <strong style="color:var(--green-text)">${money(inc)}</strong>
+        </div>
+        <div class="summary-line">
+          <span>Class Fees (Included)</span>
+          <span>${money(cls)}</span>
+        </div>
+        <div class="summary-line">
+          <span>Transport (Included)</span>
+          <span>${money(tr)}</span>
+        </div>
+        <div class="summary-line">
+          <span>Other Expenses (Included)</span>
+          <span>${money(oth)}</span>
+        </div>
+        <div class="summary-line strong">
+          <span>Total Ticked Expenses</span>
+          <span style="color:var(--red)">${money(exp)}</span>
+        </div>
+        <div class="summary-line strong" style="font-size:18px">
+          <span>Available Balance</span>
+          <span style="color:${bal < 0 ? 'var(--red)' : 'var(--green-text)'}">
+            ${(bal < 0 ? '− ' : '') + money(Math.abs(bal))}
+          </span>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--secondary);margin-bottom:8px">
+          Itemized Expenses (${allExpenses.filter(i => i.paid).length} included, ${allExpenses.filter(i => !i.paid).length} excluded)
+        </div>
+        <div class="summary-sheet-box summary-items-list">
+          ${allExpenses.length
+            ? allExpenses.map(item => `
+              <div class="summary-item-row ${item.paid ? '' : 'unpaid'}">
+                <span>${item.paid ? '✓' : '○'} ${esc(item.title)}</span>
+                <strong>${money(item.amount)}</strong>
+              </div>`).join('')
+            : '<div>No expense items recorded.</div>'}
+        </div>
+      </div>
+    `;
+
+    $('summaryModal').classList.add('open');
+  }
+
+  function closeSummaryModal() {
+    $('summaryModal').classList.remove('open');
+  }
+
+  function triggerPdfPrint(mode = 'summary') {
+    const { inc, cls, tr, oth, exp, bal } = getTotals();
+    const label = formatMonthLabel(currentMonth);
+    const generatedDate = new Date().toLocaleDateString('en-US', {
+      year: 'numeric', month: 'short', day: 'numeric'
+    });
+
+    const pr = $('printReport');
+    let sectionsHtml = `
+      <div class="pr-section">
+        <h2 class="pr-sec-title">Category Summary</h2>
+        <table class="pr-table">
+          <thead><tr><th>Category</th><th>Amount</th></tr></thead>
+          <tbody>
+            <tr><td>Total Income</td><td><strong>${money(inc)}</strong></td></tr>
+            <tr><td>Class Fees (Included)</td><td>${money(cls)}</td></tr>
+            <tr><td>Transport (Included)</td><td>${money(tr)}</td></tr>
+            <tr><td>Other Expenses (Included)</td><td>${money(oth)}</td></tr>
+            <tr><td><strong>Total Ticked Expenses</strong></td><td><strong>${money(exp)}</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    if (mode === 'full') {
+      const incRows = income.map(x => `<tr><td>${esc(x.name || 'Income')}</td><td>${money(x.amount)}</td></tr>`).join('');
+      const clsRows = classes.map(c => `<tr class="${c.paid ? '' : 'pr-unpaid'}"><td>${esc(c.subject)} (${esc(c.mode)}${c.teacher ? ' · ' + esc(c.teacher) : ''}) ${c.paid ? '' : '[Excluded]'}</td><td>${money(c.fee)}</td></tr>`).join('');
+      const trRows = transport.map(t => `<tr class="${t.paid ? '' : 'pr-unpaid'}"><td>${esc(t.name)} (${money(t.rate)} × ${t.qty || 0}) ${t.paid ? '' : '[Excluded]'}</td><td>${money((+t.rate || 0) * (+t.qty || 0))}</td></tr>`).join('');
+      const othRows = other.map(o => `<tr class="${o.paid ? '' : 'pr-unpaid'}"><td>${esc(o.name)} ${o.paid ? '' : '[Excluded]'}</td><td>${money(o.amount)}</td></tr>`).join('');
+
+      sectionsHtml += `
+        <div class="pr-section">
+          <h2 class="pr-sec-title">Income Breakdown</h2>
+          <table class="pr-table"><tbody>${incRows || '<tr><td colspan="2">None</td></tr>'}</tbody></table>
+        </div>
+        <div class="pr-section">
+          <h2 class="pr-sec-title">Class Fees Breakdown</h2>
+          <table class="pr-table"><tbody>${clsRows || '<tr><td colspan="2">None</td></tr>'}</tbody></table>
+        </div>
+        <div class="pr-section">
+          <h2 class="pr-sec-title">Transport Breakdown</h2>
+          <table class="pr-table"><tbody>${trRows || '<tr><td colspan="2">None</td></tr>'}</tbody></table>
+        </div>
+        <div class="pr-section">
+          <h2 class="pr-sec-title">Other Expenses Breakdown</h2>
+          <table class="pr-table"><tbody>${othRows || '<tr><td colspan="2">None</td></tr>'}</tbody></table>
+        </div>
+      `;
+    }
+
+    pr.innerHTML = `
+      <div class="pr-header">
+        <div>
+          <h1 class="pr-title">CalcX Financial Report</h1>
+          <div style="font-size:12pt;font-weight:600;margin-top:4px">${esc(label)}</div>
+        </div>
+        <div class="pr-meta">
+          <div>${mode === 'full' ? 'Full Itemized Report' : 'Executive Summary'}</div>
+          <div>Generated ${esc(generatedDate)}</div>
+        </div>
+      </div>
+
+      <div class="pr-kpis">
+        <div class="pr-kpi">
+          <div class="pr-kpi-lbl">Total Income</div>
+          <div class="pr-kpi-val" style="color:#1e9e32">${money(inc)}</div>
+        </div>
+        <div class="pr-kpi">
+          <div class="pr-kpi-lbl">Ticked Expenses</div>
+          <div class="pr-kpi-val" style="color:#d70015">${money(exp)}</div>
+        </div>
+        <div class="pr-kpi">
+          <div class="pr-kpi-lbl">Available Balance</div>
+          <div class="pr-kpi-val" style="color:${bal < 0 ? '#d70015' : '#1e9e32'}">${(bal < 0 ? '− ' : '') + money(Math.abs(bal))}</div>
+        </div>
+      </div>
+
+      ${sectionsHtml}
+
+      <div class="pr-footer">
+        <span>CalcX Personal Allowance & Expense Tracker</span>
+        <span>${esc(label)}</span>
+      </div>
+    `;
+
+    // Close modals/sheets cleanly before printing, and preserve print DOM until afterprint
+    closeSheet();
+    closeSummaryModal();
+
+    const cleanupAfterPrint = () => {
+      window.removeEventListener('afterprint', cleanupAfterPrint);
+    };
+    window.addEventListener('afterprint', cleanupAfterPrint);
+
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        window.print();
+      }, 60);
+    });
+  }
+
+  function copySummaryText() {
+    const text = buildSummaryPlainText();
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      toast('Summary copied to clipboard');
+    } catch (_) {
+      toast('Could not copy text');
+    }
+    ta.remove();
+  }
+
+  async function shareSummaryNative() {
+    const text = buildSummaryPlainText();
+    const title = `CalcX Summary — ${formatMonthLabel(currentMonth)}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    copySummaryText();
+  }
+
+  /* ========================================================================
+     8. MONTH ACTIONS (COPY PREV, BACKUP, RESTORE, RESET, CLEAR)
+     ======================================================================== */
+  async function copyFromPreviousMonth() {
+    const prevYm = shiftMonthStr(currentMonth, -1);
+    const prevRec = store.months[prevYm];
+    if (!prevRec) {
+      toast(`No saved data found for ${formatMonthLabel(prevYm)}`);
+      return;
+    }
+
+    const confirmed = await showConfirm(
+      'Copy Previous Month',
+      `Replace ${formatMonthLabel(currentMonth)} entries with a copy of ${formatMonthLabel(prevYm)}?`,
+      'Copy Entries',
+      false
+    );
+    if (!confirmed) return;
+
+    const cloned = sanitizeRecord(JSON.parse(JSON.stringify(prevRec)));
+    income = cloned.income;
+    classes = cloned.classes;
+    transport = cloned.transport;
+    other = cloned.other;
+    openEdit = null;
+
+    render();
+    saveCurrentMonth(false);
+    toast(`Copied from ${formatMonthLabel(prevYm)}`);
+  }
+
+  async function downloadBackup() {
+    saveCurrentMonth(false);
+    const filename = `calcx-all-months-backup-${currentMonth}.json`;
+    const jsonStr = JSON.stringify(store, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+
+    // Use iOS Share Sheet with file attachment when supported (ideal for iPhone Files/AirDrop/iCloud)
+    try {
+      const file = new File([blob], filename, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        await navigator.share({
+          title: 'CalcX Backup',
+          files: [file]
+        });
+        toast('Backup shared');
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast('All-months backup downloaded');
+  }
+
+  function restoreBackup(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+
+        if (parsed.months && typeof parsed.months === 'object') {
+          store.version = 4;
+          store.months = {};
+          Object.keys(parsed.months).forEach(ym => {
+            if (/^\d{4}-\d{2}$/.test(ym)) {
+              store.months[ym] = sanitizeRecord(parsed.months[ym]);
+            }
+          });
+          const target = (parsed.activeMonth && store.months[parsed.activeMonth])
+            ? parsed.activeMonth
+            : (Object.keys(store.months)[0] || currentMonth);
+          switchToMonth(target, { savePrevious: false, announce: false });
+          toast(`Restored ${Object.keys(store.months).length} month(s)`);
+        } else {
+          // Support restoring legacy single-month backup into current month
+          const targetYm = (parsed.month && /^\d{4}-\d{2}$/.test(parsed.month)) ? parsed.month : currentMonth;
+          store.months[targetYm] = sanitizeRecord(parsed);
+          store.months[targetYm].updatedAt = new Date().toISOString();
+          switchToMonth(targetYm, { savePrevious: false, announce: false });
+          toast(`Restored ${formatMonthLabel(targetYm)}`);
+        }
+      } catch (err) {
+        toast('Invalid backup file');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  async function resetCurrentMonth() {
+    const ok = await showConfirm(
+      'Reset This Month',
+      `Reset ${formatMonthLabel(currentMonth)} back to default categories? Other saved months will not be affected.`,
+      'Reset Month',
+      true
+    );
+    if (!ok) return;
+
+    const def = createDefaultMonthRecord();
+    income = def.income;
+    classes = def.classes;
+    transport = def.transport;
+    other = def.other;
+    openEdit = null;
+
+    render();
+    saveCurrentMonth(false);
+    toast(`${formatMonthLabel(currentMonth)} reset`);
+  }
+
+  async function clearCurrentMonth() {
+    const ok = await showConfirm(
+      'Clear This Month',
+      `Remove all income and expense entries for ${formatMonthLabel(currentMonth)}?`,
+      'Clear All',
+      true
+    );
+    if (!ok) return;
+
+    const empty = createEmptyMonthRecord();
+    income = empty.income;
+    classes = empty.classes;
+    transport = empty.transport;
+    other = empty.other;
+    openEdit = null;
+
+    render();
+    saveCurrentMonth(false);
+    toast(`${formatMonthLabel(currentMonth)} cleared`);
+  }
+
+  /* ========================================================================
+     9. EVENT LISTENERS & INITIALIZATION
+     ======================================================================== */
+  function openSheet() {
+    $('sheetBackdrop').classList.add('open');
+    $('sheet').classList.add('open');
+  }
+
+  function closeSheet() {
+    $('sheetBackdrop').classList.remove('open');
+    $('sheet').classList.remove('open');
+  }
+
+  // Theme buttons
+  document.querySelectorAll('[data-theme-choice]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      applyTheme(btn.dataset.themeChoice);
+      toast(`Theme: ${btn.dataset.themeChoice.toUpperCase()}`);
+    });
+  });
+
+  // Month selector & steppers
+  $('month').addEventListener('change', e => {
+    if (e.target.value) switchToMonth(e.target.value, { savePrevious: true, announce: true });
+  });
+  $('prevMonthBtn').addEventListener('click', () => {
+    switchToMonth(shiftMonthStr(currentMonth, -1), { savePrevious: true, announce: true });
+  });
+  $('nextMonthBtn').addEventListener('click', () => {
+    switchToMonth(shiftMonthStr(currentMonth, 1), { savePrevious: true, announce: true });
+  });
+
+  // Add item buttons
+  $('addIncome').addEventListener('click', () => {
+    income.push({ name: 'New income', amount: 0 });
+    openEdit = { type: 'income', i: income.length - 1 };
+    render();
+  });
+  $('addClass').addEventListener('click', () => {
+    classes.push({ subject: 'New subject', teacher: '', mode: 'Online', fee: 0, paid: false });
+    openEdit = { type: 'classes', i: classes.length - 1 };
+    render();
+  });
+  $('addTransport').addEventListener('click', () => {
+    transport.push({ name: 'New transport', rate: 0, qty: 1, paid: false });
+    openEdit = { type: 'transport', i: transport.length - 1 };
+    render();
+  });
+  $('addExpense').addEventListener('click', () => {
+    other.push({ name: 'New expense', amount: 0, paid: false });
+    openEdit = { type: 'other', i: other.length - 1 };
+    render();
+  });
+
+  // Primary Save & Summary Triggers
+  $('saveBtn').addEventListener('click', () => saveCurrentMonth(true));
+  $('desktopSaveBtn').addEventListener('click', () => saveCurrentMonth(true));
+  $('exportBtn').addEventListener('click', openSummaryModal);
+  $('desktopSummaryBtn').addEventListener('click', openSummaryModal);
+
+  // Action Sheet Wiring
+  $('menuBtn').addEventListener('click', openSheet);
+  $('sheetBackdrop').addEventListener('click', closeSheet);
+  $('sheetCancel').addEventListener('click', closeSheet);
+  $('installIphoneSheetBtn').addEventListener('click', () => {
+    closeSheet();
+    $('installModal').classList.add('open');
+  });
+  $('closeInstallModal').addEventListener('click', () => $('installModal').classList.remove('open'));
+  $('doneInstallModalBtn').addEventListener('click', () => $('installModal').classList.remove('open'));
+  $('installModal').addEventListener('click', e => {
+    if (e.target === $('installModal')) $('installModal').classList.remove('open');
+  });
+  $('openSummarySheetBtn').addEventListener('click', () => { closeSheet(); openSummaryModal(); });
+  $('exportFullSheetBtn').addEventListener('click', () => triggerPdfPrint('full'));
+  $('copyPrevSheetBtn').addEventListener('click', () => { closeSheet(); copyFromPreviousMonth(); });
+  $('backupBtn').addEventListener('click', () => { closeSheet(); downloadBackup(); });
+  $('restoreFile').addEventListener('change', e => {
+    if (e.target.files?.[0]) { closeSheet(); restoreBackup(e.target.files[0]); }
+    e.target.value = '';
+  });
+  $('resetBtn').addEventListener('click', () => { closeSheet(); resetCurrentMonth(); });
+  $('clearBtn').addEventListener('click', () => { closeSheet(); clearCurrentMonth(); });
+
+  // Desktop Quick Card Wiring
+  $('deskCopyPrevBtn').addEventListener('click', copyFromPreviousMonth);
+  $('deskPrintFullBtn').addEventListener('click', () => triggerPdfPrint('full'));
+  $('deskBackupBtn').addEventListener('click', downloadBackup);
+  $('deskRestoreFile').addEventListener('change', e => {
+    if (e.target.files?.[0]) restoreBackup(e.target.files[0]);
+    e.target.value = '';
+  });
+  $('deskResetBtn').addEventListener('click', resetCurrentMonth);
+  $('deskClearBtn').addEventListener('click', clearCurrentMonth);
+
+  // Summary Modal Wiring
+  $('closeSummaryModal').addEventListener('click', closeSummaryModal);
+  $('summaryModal').addEventListener('click', e => {
+    if (e.target === $('summaryModal')) closeSummaryModal();
+  });
+  $('shareSummaryBtn').addEventListener('click', shareSummaryNative);
+  $('copySummaryTextBtn').addEventListener('click', copySummaryText);
+  $('printSummaryPdfBtn').addEventListener('click', () => triggerPdfPrint('summary'));
+  $('printFullFromModalBtn').addEventListener('click', () => triggerPdfPrint('full'));
+
+  // Keyboard Shortcuts (Cmd/Ctrl+S, Cmd/Ctrl+P, Escape)
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      saveCurrentMonth(true);
+    } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'p') {
+      e.preventDefault();
+      triggerPdfPrint('summary');
+    } else if (e.key === 'Escape') {
+      closeSheet();
+      closeSummaryModal();
+      $('installModal').classList.remove('open');
+    }
+  });
+
+  window.addEventListener('beforeunload', () => saveCurrentMonth(false));
+
+  // Boot sequence
+  initApplePwaAssets();
+  const savedTheme = localStorage.getItem(THEME_KEY) || 'auto';
+  applyTheme(savedTheme);
+  loadStoreFromStorage();
+  switchToMonth(store.activeMonth || getCurrentMonthStr(), { savePrevious: false, announce: false });
+})();
+</script>
+</body>
+</html>
